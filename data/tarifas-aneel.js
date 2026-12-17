@@ -1116,5 +1116,12 @@ window.SOLAR_TARIFFS = {
       "fim": "2027-01-24",
       "resolucao": "RESOLUÇÃO HOMOLOGATÓRIA Nº 3.565, DE 20 DE JANEIRO DE 2026"
     }
+  },
+  "bandeira": {
+    "competencia": "2026-12-01",
+    "nome": "Verde",
+    "adicional": 0.0,
+    "dataBase": "2026-12-14",
+    "fonte": "https://dadosabertos.aneel.gov.br/dataset/bandeiras-tarifarias"
   }
 };

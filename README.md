@@ -1,4 +1,4 @@
-# Solar 360° — v3.3
+# Solar 360° — v3.5
 
 Consultoria comercial independente, simulador solar, seleção de parceira e consulta oficial de tarifa base ANEEL.
 
@@ -28,3 +28,11 @@ A tarifa oficial NÃO inclui todos os tributos, bandeiras, iluminação pública
 
 ## Consumo real e tarifa efetiva
 Use Valor da conta somente quando o valor for anterior à compensação solar. Para uma unidade que já recebe créditos, selecione Consumo real da fatura, informe consumo total, preço unitário com tributos e CIP/demais cobranças. A tarifa base da API é carregada no cálculo opcional de tributos, sem sobrescrever a tarifa efetiva. A fórmula por dentro é aproximada e depende das bases e alíquotas reais; o preço unitário da fatura é preferível. Nas premissas, informe crédito líquido por kWh quando conhecido e autoconsumo de 0% quando toda compensação vier de outro imóvel. O piso de energia é uma aproximação opcional, não uma reprodução de todas as regras SCEE. Não há dados pessoais de faturas neste projeto.
+
+## Guia da fatura e bandeiras
+O guia visual de fatura é um modelo didático original e fictício, sem dados de clientes e sem reprodução de documento oficial. A bandeira do mês vigente é consultada pela API de acionamento ANEEL (R$/MWh convertido para R$/kWh), válida como referência do SIN; despesas e período real de leitura precisam ser conferidos na fatura. Se a consulta estiver indisponível ou for de outro mês, informar manualmente. O preço com tributos e a CIP não são automaticamente consultados; a tarifa base e a bandeira alimentam a estimativa mediante alíquotas fornecidas pelo usuário.
+
+## Leitura privada de faturas
+Três formas de entrada: manual (não requer conta), PDF com texto e fotografia JPG/PNG/WebP (OCR local em português; no celular, o botão de câmera depende do navegador). PDFs escaneados sem camada de texto devem ser convertidos em imagem ou preenchidos manualmente. Limites: 15 MB e 8 páginas por PDF; 40 MP por imagem. PDF.js e Tesseract são distribuídos na pasta assets/vendor, sem CDN e com licenças. O parser reconhece inicialmente padrões textuais semelhantes aos da Energisa; linhas ambíguas ficam vazias. O usuário precisa revisar os valores. A conta original e texto bruto nunca são persistidos pelo código; o arquivo original permanece no dispositivo. Não se lê nome, CPF, endereço, código de barras ou identificadores para os campos do formulário. Não há armazenamento de dados da fatura em cookies, LocalStorage, SessionStorage, IndexedDB, Cache Storage, backend ou IA externa. O OCR usa cacheMethod none. O leitor é preparado antes da seleção do documento, permitindo testar desconexão após carregamento. O botão Limpar zera os campos e os workers são encerrados após a leitura. A CSP é aplicada por meta tag, compatível com hospedagem estática; limita scripts, conexões e workers ao próprio domínio (e blob para worker); proíbe envio HTML de formulário, objetos e frames. Não equivale a auditoria formal ou garantia legal absoluta; os logs normais de hospedagem e o comportamento do sistema operacional/navegador estão fora do controle da aplicação. Exportar/copiar resultados é uma ação independente do usuário.
+
+Fontes de orientação: https://www.energisa.com.br/entenda-sua-conta ; https://www.gov.br/aneel/pt-br/centrais-de-conteudos/relatorios-e-indicadores/tarifas-e-informacoes-economico-financeiras ; https://github.com/mozilla/pdf.js ; https://github.com/naptha/tesseract.js .

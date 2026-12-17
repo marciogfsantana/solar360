@@ -1,0 +1,13 @@
+c6596eb7be8581c18be736c846fb9173b69eccf6ef94c5135893ec56bd92ba08  ./ocr/LICENSE-core.txt
+cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30  ./ocr/LICENSE-language.txt
+b40930bbcf80744c86c46a12bc9da056641d722716c378f5659b9e555ef833e1  ./ocr/LICENSE.md
+ad7c36459353dfc12db904c696f9ad06b83813af81a46819d67a429b4d6c7974  ./ocr/por.traineddata.gz
+6510efc4e8b45c5465df30679b9911ffe0071cd2ee982fa064e6f5136ef2de85  ./ocr/tesseract-core-lstm.js
+66b17df6e20c5329a17ffa9c202a47eaa3e32500b253d4c7f38e7f2bc01457c3  ./ocr/tesseract-core-lstm.wasm
+000c27d9cd0def655f77b36c72a389c0ab13793aa31cb4d7aab56d09c0afbc7e  ./ocr/tesseract.min.js
+cdf963ced7d25a0f98901a547647b4d6e2dbe0197fd78c87a059a87b0e542fe2  ./ocr/tesseract.min.js.LICENSE.txt
+576b7df7e3393e137e51849357c9adb53fe7ac1bb69bfa06cf3d61520f182c6d  ./ocr/worker.min.js
+45f54171aeaa1d10c0c1a66f374b7bba1f02472b1487fbe892eec04f840002ac  ./ocr/worker.min.js.LICENSE.txt
+0d542e0c8804e39aa7f37eb00da5a762149dc682d7829451287e11b938e94594  ./pdf/LICENSE
+0d29c4871eff0b72f3896825f2673ddf7dfbccf815a7095a5d14f5aa68fab0e5  ./pdf/pdf.min.mjs
+7fc442c268d107d656755252cf38c422a88e825b7f0caaac6a5f58364dff4179  ./pdf/pdf.worker.min.mjs

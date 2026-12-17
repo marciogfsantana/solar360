@@ -26,6 +26,20 @@ def load_rows():
         if offset>30000: raise RuntimeError("Quantidade inesperada; atualização cancelada.")
 def amount(value):
     return decimal.Decimal(str(value).replace(".","").replace(",", "."))/1000
+def load_flag(today):
+    resource="0591b8f6-fe54-437b-b72b-1aa2efd46e42"
+    month=today[:7]+"-01"
+    url=API+"?"+urllib.parse.urlencode({"resource_id":resource,"filters":json.dumps({"DatCompetencia":month}),"limit":10})
+    try:
+        with urllib.request.urlopen(urllib.request.Request(url,headers={"User-Agent":"Solar360/3.4 dados publicos"}),timeout=45) as resp: response=json.load(resp)
+        if not response.get("success"):return None
+        records=[r for r in response["result"]["records"] if r["DatCompetencia"]==month]
+        if len(records)!=1:return None
+        r=records[0]; value=amount(r["VlrAdicionalBandeira"])
+        if not decimal.Decimal("0")<=value<=decimal.Decimal("1"):return None
+        return {"competencia":month,"nome":r["NomBandeiraAcionada"],"adicional":float(value),"dataBase":r["DatGeracaoConjuntoDados"],"fonte":"https://dadosabertos.aneel.gov.br/dataset/bandeiras-tarifarias"}
+    except Exception as e:
+        print("Bandeira indisponível:", str(e));return None
 def build(rows,today):
     current={}
     for r in rows:
@@ -46,6 +60,7 @@ if __name__=="__main__":
     today=datetime.datetime.now(ZoneInfo("America/Sao_Paulo")).date().isoformat()
     rows=load_rows() if len(sys.argv)==1 else json.loads(pathlib.Path(sys.argv[1]).read_text())["result"]["records"]
     result=build(rows,today)
+    result["bandeira"]=load_flag(today)
     path=ROOT/"data/tarifas-aneel.js"
     path.write_text("window.SOLAR_TARIFFS = "+json.dumps(result,ensure_ascii=False,indent=2)+";\n",encoding="utf-8")
     print("Tarifas vigentes:",len(result["tarifas"]),"fonte:",result["dataBase"])

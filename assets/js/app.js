@@ -93,16 +93,26 @@ function populateDistributors(){
   const list=state==='ALL'?Object.keys(tariffData.tarifas).map(id=>[id,id]):Object.entries(tariffData.ufs[state]||{});
   for(const [id,name] of list.sort((a,b)=>a[1].localeCompare(b[1],'pt-BR')))sel.add(new Option(name+(isCurrent(tariffData.tarifas[id])?'':' — sem tarifa vigente na base'),id));
 }
+function renderFlag(){
+  const flag=tariffData.bandeira, month=isoToday().slice(0,7);
+  if(flag&&flag.competencia.slice(0,7)===month&&Number.isFinite(flag.adicional)){
+    $('flagStatus').textContent='Bandeira '+flag.nome+' · R$ '+dec(flag.adicional,5)+'/kWh · '+flag.competencia.slice(5,7)+'/'+flag.competencia.slice(0,4)+' (SIN).';
+    $('taxFlag').value=String(flag.adicional);
+  }else{
+    $('flagStatus').textContent='Bandeira do mês indisponível na base; confirme na fatura.';
+    $('taxFlag').value='';
+  }
+}
 function applyTariff(){
   const r=tariffData.tarifas[$('tariffDistributor').value],status=$('tariffStatus');
   if(appliedTariff!==null){$('tariff').value=$('tariff').defaultValue;appliedTariff=null}
-  $('tariffInfo').hidden=true;$('taxBase').value='';
+  $('tariffInfo').hidden=true;$('taxBase').value='';$('flagStatus').textContent='';$('taxFlag').value='';
   if($('profile').value!=='Residencial'){status.textContent='Para este perfil, informe a tarifa efetiva da fatura manualmente.';render();return}
   if(!isCurrent(r)){status.textContent=$('tariffDistributor').value?'Tarifa vigente indisponível. Informe a tarifa efetiva da fatura.':'Selecione a distribuidora. Se não estiver na lista, consulte Todas as distribuidoras.';render();return}
   $('taxBase').value=String(r.total);
   for(const [id,value] of [['teValue',r.te],['tusdValue',r.tusd],['baseValue',r.total]])$(id).textContent='R$ '+dec(value,5)+'/kWh';
-  $('tariffInfo').hidden=false;
-  status.textContent='ANEEL · Vigência '+r.inicio.split('-').reverse().join('/')+' a '+r.fim.split('-').reverse().join('/')+' · Base '+(tariffData.dataBase||'')+'. Base carregada para cálculo de tributos; informe o preço unitário da fatura.';
+  $('tariffInfo').hidden=false;renderFlag();
+  status.textContent='ANEEL · Vigência '+r.inicio.split('-').reverse().join('/')+' a '+r.fim.split('-').reverse().join('/')+' · Base '+(tariffData.dataBase||'')+'. Base e bandeira do mês disponíveis para estimativa tributária; confirme o preço unitário na fatura.';
   render();
 }
 function updateBillMode(){
