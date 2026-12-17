@@ -1,0 +1,44 @@
+name: Solar 360 - Atualizar tarifas e publicar
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '23 11 * * *'
+  push:
+    branches: [main]
+    paths-ignore:
+      - 'data/tarifas-aneel.js'
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - name: Consultar API oficial ANEEL
+        run: python3 scripts/atualizar_tarifas.py
+      - name: Preparar site estático
+        run: |
+          mkdir -p _site
+          cp index.html _site/
+          cp -r assets data _site/
+          rm -f _site/data/distribuidoras.json
+          touch _site/.nojekyll
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: _site
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Publicar atualização
+        id: deployment
+        uses: actions/deploy-pages@v4

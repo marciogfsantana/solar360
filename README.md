@@ -1,31 +1,30 @@
-# Solar 360° — Homologação v3.1
+# Solar 360° — v3.3
 
-Consultoria comercial independente em soluções energéticas. Protótipo estático, responsivo e demonstrativo.
+Consultoria comercial independente, simulador solar, seleção de parceira e consulta oficial de tarifa base ANEEL.
 
-## Como testar
-Abra index.html em um navegador moderno, ou suba os arquivos na raiz de um repositório GitHub de teste. Preservar os diretórios assets e data.
+## Atualizar o GitHub existente
+1. Extraia o ZIP em uma pasta normal. Envie o conteúdo na raiz do repositório (preserve assets, data, scripts e .github).
+2. Aguarde a implantação. O site já inclui uma base inicial de tarifas consultada em 16/12/2026. Não depende de chamada direta da API pelo navegador.
+3. Para atualização diária, abra Settings > Pages > Build and deployment > Source > **GitHub Actions**.
+4. Confira se .github/workflows/atualizar-tarifas.yml existe no repositório. Se a pasta oculta não subir, use Add file > Create new file, informe esse caminho completo e copie o conteúdo do arquivo ATIVAR-GITHUB-ACTIONS.txt. Commit changes.
+5. Abra Actions > Solar 360 - Atualizar tarifas e publicar > Run workflow > main > Run workflow.
+6. Aguarde as etapas build e deploy ficarem verdes. O workflow tenta buscar tarifas diariamente às 08:23 (horário de Brasília), quando houver push em main ou ao executar manualmente. Em caso de erro da ANEEL, nenhuma implantação nova é feita; a anterior permanece.
+Documentação: https://docs.github.com/pt/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages
 
-## GitHub Pages
-1. Crie um repositório chamado solar360 (se o nome estiver disponível).
-2. Extraia o ZIP e envie **o conteúdo**, não o ZIP nem uma pasta intermediária. O index.html deve estar na raiz do repositório.
-3. No repositório: Settings > Pages > Build and deployment > Source: Deploy from a branch.
-4. Escolha main e /(root), clique Save. Aguarde a URL informada pelo GitHub.
-5. Consulte a documentação oficial: https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site
+## Cadastro e preços das empresas
+Edite data/parceiros.js. Para preços ainda não autorizados, mantenha null. Preencha custoInstaladoPorKwp (R$/kWp instalado), valorMinimo (R$), atualizadoEm (AAAA-MM-DD), valores e unidades dos serviços. Não inserir valores fictícios no registro real.
+Selecionar uma parceira altera as referências de investimento e payback quando há preço cadastrado. O valor de orçamento informado manualmente nas premissas prevalece. Trocar a empresa limpa esse orçamento anterior, evitando atribuição incorreta.
+Preços inseridos nesta configuração são **públicos**, nunca guardar margem, comissão ou tabela confidencial. Adicione novos objetos com IDs únicos ao array para adicionar empresas ao menu.
 
-O GitHub Pages pode publicar o conteúdo publicamente. Não publique dados pessoais ou condições comerciais sem autorização. A hospedagem comercial definitiva deverá ser avaliada separadamente.
-
-## Arquivos
-- index.html: estrutura e conteúdo.
-- assets/css/style.css: identidade visual responsiva.
-- assets/js/app.js: simulador, gráfico de payback, seleção sincronizada de parceira e resumo local.
-- assets/images/hero.jpg: ilustração de instalação solar.
-- data/parceiros.js: cadastro de parceiros, editável (Rama Energia Solar e Instagram informado pelo usuário).
-- .nojekyll: evita processamento Jekyll.
+## Dados tarifários
+Fonte: https://dadosabertos.aneel.gov.br/dataset/tarifas-distribuidoras-energia-eletrica (ODbL).
+scripts/atualizar_tarifas.py consulta a API CKAN datastore_search, filtra tarifa de aplicação B1 convencional residencial comum em MWh, exclui SCEE, baixa renda e tarifas vencidas, soma TE e TUSD e converte R$/MWh para R$/kWh. data/tarifas-aneel.js contém a base gerada. data/distribuidoras.json contém mapeamento inicial das principais distribuidoras por UF (não exaustivo). A opção Todas as distribuidoras permite buscar as demais siglas da base. Não substitui tarifa sem vigência.
+A tarifa oficial NÃO inclui todos os tributos, bandeiras, iluminação pública ou demais cobranças da fatura. A tarifa efetiva pode ser editada manualmente; a conta real permite calcular a tarifa variável com maior precisão. Comercial, rural, horários diferenciados, tarifa social e Grupo A exigem tratamento próprio: use tarifa manual. O modelo de compensação permanece simplificado.
 
 ## Limitações
-- Não há backend ou envio de orçamento. O resumo pode ser copiado localmente.
-- Tarifas e parâmetros são inseridos manualmente; a API ANEEL não está integrada.
-- A seleção de uma empresa não altera os preços genéricos da simulação. Serviços, equipamentos, preços e prazos devem ser confirmados diretamente com a parceira.
-- O payback é simples, com manutenção anual constante; sem financiamento, degradação, inflação, reajustes ou substituição de equipamentos.
-- Antes da produção: validação técnica/financeira, autorização de uso das marcas, contratos, segurança e LGPD.
-- Não aumente escopo para dados reais em repositório público.
+- Sem backend, não transmite solicitações. O resumo pode ser copiado localmente.
+- Projeção simples sem financiamento, inflação, reajustes, degradação ou substituição de equipamentos; requer validação técnica.
+- Preços e contratos de parceiros precisam de autorização. Não armazenar informações de clientes no repositório público.
+
+## Consumo real e tarifa efetiva
+Use Valor da conta somente quando o valor for anterior à compensação solar. Para uma unidade que já recebe créditos, selecione Consumo real da fatura, informe consumo total, preço unitário com tributos e CIP/demais cobranças. A tarifa base da API é carregada no cálculo opcional de tributos, sem sobrescrever a tarifa efetiva. A fórmula por dentro é aproximada e depende das bases e alíquotas reais; o preço unitário da fatura é preferível. Nas premissas, informe crédito líquido por kWh quando conhecido e autoconsumo de 0% quando toda compensação vier de outro imóvel. O piso de energia é uma aproximação opcional, não uma reprodução de todas as regras SCEE. Não há dados pessoais de faturas neste projeto.
