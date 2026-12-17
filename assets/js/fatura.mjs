@@ -2,6 +2,7 @@
 const el=id=>document.getElementById(id);
 const root=new URL('../vendor/',import.meta.url);
 const own=path=>new URL(path,root).href;
+let preparing=null;
 let mode='manual', engine=null, pdfLib=null, busy=false, generation=0, imported=false, photo=null, angle=0;
 const candidates=['readKwh','readRate','readOther','readCredit'];
 const status=message=>{el('readerStatus').textContent=message};
@@ -91,29 +92,46 @@ function geometryLines(data){
 function clearPhoto(){if(photo){photo.close();photo=null}const c=el('photoPreview');c.width=0;c.height=0;el('photoCrop').hidden=true;angle=0}
 function clearReview(){for(const id of candidates)el(id).value='';el('readRemote').checked=false;el('readerReview').hidden=true;el('readCreditField').hidden=true;el('readerGD').textContent='';el('readerFile').value='';el('readerCapture').value=''}
 async function dispose(){const e=engine;engine=null;if(!e)return;try{if(e.type==='pdf')e.worker.destroy();else await e.worker.terminate()}catch{}}
-function controlReady(ready){el('readerFile').disabled=!ready;el('readerFile').hidden=!ready;el('readerFileLabel').hidden=!ready;el('readerCamera').hidden=!ready||mode!=='photo';el('readerCapture').disabled=!ready||mode!=='photo';el('readerPrepare').hidden=ready}
+function controlReady(enabled){
+  const active=mode!=='manual', cam=mode==='photo';
+  el('readerFile').disabled=!active||!enabled;
+  el('readerFileLabel').hidden=!active;
+  el('readerFileLabel').disabled=!enabled;
+  el('readerCamera').hidden=!cam;
+  el('readerCamera').disabled=!enabled;
+  el('readerCapture').disabled=!cam||!enabled;
+}
 async function setMode(next){
   if(busy)return;generation++;clearPhoto();await dispose();clearReview();mode=next;
   for(const b of document.querySelectorAll('[data-reader-mode]')){const active=b.dataset.readerMode===mode;b.classList.toggle('active',active);b.setAttribute('aria-pressed',String(active))}
-  el('readerPanel').hidden=mode==='manual';controlReady(false);el('readerFile').accept=mode==='pdf'?'.pdf,application/pdf':'image/png,image/jpeg,image/webp';
-  el('readerFileLabel').textContent=mode==='pdf'?'Selecione o PDF da fatura':'Selecione uma imagem (JPG, PNG ou WebP)';
+  el('readerPanel').hidden=mode==='manual';controlReady(true);el('readerFile').accept=mode==='pdf'?'.pdf,application/pdf':'image/png,image/jpeg,image/webp,image/heic,image/heif';
+  el('readerFileText').textContent=mode==='pdf'?'Selecionar PDF da fatura':'Escolher foto da galeria';
   status('');
+  if(mode!=='manual')prepare();
 }
-async function prepare(){
-  if(busy||mode==='manual')return;busy=true;el('readerPrepare').disabled=true;status('Preparando bibliotecas do próprio site. Nenhum documento foi selecionado.');
-  const activeMode=mode;
-  try{
-    if(activeMode==='pdf'){
-      pdfLib=await import(own('pdf/pdf.min.mjs'));pdfLib.GlobalWorkerOptions.workerSrc=own('pdf/pdf.worker.min.mjs');
-      const worker=pdfLib.PDFWorker.create({verbosity:0});engine={type:'pdf',worker};await worker.promise;
-    }else{
-      if(!window.Tesseract)await new Promise((resolve,reject)=>{const s=document.createElement('script');s.src=own('ocr/tesseract.min.js');s.onload=resolve;s.onerror=reject;document.head.append(s)});
-      const worker=await window.Tesseract.createWorker('por',1,{workerPath:own('ocr/worker.min.js'),corePath:own('ocr/tesseract-core-lstm.js'),langPath:own('ocr/'),cacheMethod:'none',workerBlobURL:false,gzip:true,logger:m=>{if(m.status==='recognizing text')status('Reconhecendo a imagem localmente…')}});
-      engine={type:'photo',worker};
-    }
-    controlReady(true);status('Leitor pronto. Você pode desconectar a internet agora e selecionar a fatura.');
-  }catch{await dispose();controlReady(false);status('Não foi possível preparar o leitor. Tente novamente ou informe os dados manualmente.')}
-  finally{busy=false;el('readerPrepare').disabled=false}
+function prepare(){
+  if(preparing)return preparing;
+  if(engine)return Promise.resolve(true);
+  if(busy||mode==='manual')return Promise.resolve(false);
+  busy=true;const activeMode=mode,token=generation;
+  status('Preparando o leitor local automaticamente…');
+  preparing=(async()=>{
+    try{
+      if(activeMode==='pdf'){
+        pdfLib=await import(own('pdf/pdf.min.mjs'));pdfLib.GlobalWorkerOptions.workerSrc=own('pdf/pdf.worker.min.mjs');
+        const worker=pdfLib.PDFWorker.create({verbosity:0});engine={type:'pdf',worker};await worker.promise;
+      }else{
+        if(!window.Tesseract)await new Promise((resolve,reject)=>{const s=document.createElement('script');s.src=own('ocr/tesseract.min.js');s.onload=resolve;s.onerror=reject;document.head.append(s)});
+        const worker=await window.Tesseract.createWorker('por',1,{workerPath:own('ocr/worker.min.js'),corePath:own('ocr/tesseract-core-lstm.js'),langPath:own('ocr/'),cacheMethod:'none',workerBlobURL:false,gzip:true,logger:m=>{if(m.status==='recognizing text')status('Reconhecendo a imagem localmente…')}});
+        engine={type:'photo',worker};
+      }
+      if(token!==generation||activeMode!==mode){await dispose();return false}
+      status('Leitor pronto. Você pode desconectar a internet se desejar.');
+      return true;
+    }catch{await dispose();if(token===generation)status('Não foi possível preparar o leitor. Verifique a conexão e selecione o arquivo novamente.');return false}
+    finally{busy=false;preparing=null;controlReady(true)}
+  })();
+  return preparing;
 }
 function pdfLines(items){
   const rows=[];
@@ -144,9 +162,10 @@ function preview(){
 async function selectPhoto(file){
   if(!file||busy||!engine)return;clearReview();clearPhoto();
   if(file.size>15*1024*1024||file.size<1){status('Selecione uma foto de até 15 MB.');return}
-  if(!/^image\/(jpeg|png|webp)$/i.test(file.type)&&! /\.(jpe?g|png|webp)$/i.test(file.name)){status('Use JPG, PNG ou WebP. Se a câmera produzir HEIC, use o formato JPEG.');return}
-  try{photo=await createImageBitmap(file);if(photo.width*photo.height>40000000){clearPhoto();throw Error('pixels')}angle=0;el('cropTop').value=0;el('cropBottom').value=100;el('photoCrop').hidden=false;preview();status('Foto carregada apenas na memória. Enquadre o detalhamento da fatura e toque em Ler região selecionada.')}
-  catch{clearPhoto();status('Não foi possível abrir a foto. Use uma imagem JPEG ou PNG.')}
+  if(!/^image\/(jpeg|png|webp|heic|heif)$/i.test(file.type)&&! /\.(jpe?g|png|webp|heic|heif)$/i.test(file.name)){status('Use JPG, PNG ou WebP. Se a câmera produzir HEIC, use o formato JPEG.');return}
+  const token=generation;
+  try{const bitmap=await createImageBitmap(file);if(token!==generation){bitmap.close();return}photo=bitmap;if(photo.width*photo.height>40000000){clearPhoto();throw Error('pixels')}angle=0;el('cropTop').value=0;el('cropBottom').value=100;el('photoCrop').hidden=false;preview();status('Foto carregada apenas na memória. Enquadre o detalhamento da fatura e toque em Ler região selecionada.')}
+  catch{clearPhoto();status('Não foi possível abrir a foto. Se estiver em HEIC, converta para JPEG ou, no iPhone, use Câmera > Formatos > Mais Compatível.')}
   finally{el('readerFile').value='';el('readerCapture').value=''}
 }
 function contrast(canvas){
@@ -181,10 +200,10 @@ async function extractPhoto(e){
 }
 async function scanPhoto(){
   if(busy||!engine||!photo)return;
-  busy=true;const token=++generation,e=engine;controlReady(false);el('readerPrepare').disabled=true;el('scanPhoto').disabled=true;el('rotatePhoto').disabled=true;el('cropTop').disabled=true;el('cropBottom').disabled=true;
+  busy=true;const token=++generation,e=engine;controlReady(false);el('scanPhoto').disabled=true;el('rotatePhoto').disabled=true;el('cropTop').disabled=true;el('cropBottom').disabled=true;
   try{const data=await extractPhoto(e);if(token!==generation)return;showResult(data,true)}
   catch{if(token===generation)status('Não foi possível processar a foto. Tente outra imagem ou informe os dados manualmente.')}
-  finally{clearPhoto();await dispose();busy=false;el('readerPrepare').disabled=false;el('scanPhoto').disabled=false;el('rotatePhoto').disabled=false;el('cropTop').disabled=false;el('cropBottom').disabled=false;controlReady(false)}
+  finally{clearPhoto();await dispose();busy=false;el('scanPhoto').disabled=false;el('rotatePhoto').disabled=false;el('cropTop').disabled=false;el('cropBottom').disabled=false;controlReady(true)}
 }
 function showResult(data,isPhoto){
   el('readKwh').value=data.kwh??'';el('readRate').value=data.rate??'';el('readOther').value=data.cip??'';el('readCredit').value=data.credit??'';
@@ -194,23 +213,26 @@ function showResult(data,isPhoto){
   status(!missing.length?'Valores encontrados. Confira antes de aplicar.':(missing.length===3?'Nenhum campo reconhecido com segurança. ':'Não foi possível reconhecer: '+missing.join(', ')+'. ')+(isPhoto?'Tente uma nova foto de perto, bem iluminada e sem inclinação, enquadrando os itens da fatura. Você também pode preencher os campos vazios.':'Complete os campos vazios. Se for PDF escaneado, use a opção Foto da conta.'));
 }
 async function read(file){
+  if(!file||mode==='manual'||(busy&&!preparing))return;
+  const tokenAtSelection=generation, selectedMode=mode;
+  if(!await prepare()||tokenAtSelection!==generation||selectedMode!==mode){el('readerFile').value='';el('readerCapture').value='';return}
   if(mode==='photo')return selectPhoto(file);
-  if(!file||busy||!engine)return;
+  if(busy||!engine)return;
   clearReview();if(file.size>15*1024*1024||file.size<1){status('Selecione um arquivo de até 15 MB.');return}
   if(mode==='pdf'&&!/\.pdf$/i.test(file.name)&&file.type!=='application/pdf'){status('Selecione um PDF.');return}
-  if(mode==='photo'&&!/^image\/(jpeg|png|webp)$/i.test(file.type)&&! /\.(jpe?g|png|webp)$/i.test(file.name)){status('Use JPG, PNG ou WebP. Imagens HEIC precisam ser convertidas.');return}
-  busy=true;const token=++generation,e=engine;controlReady(false);el('readerPrepare').disabled=true;
+  if(mode==='photo'&&!/^image\/(jpeg|png|webp|heic|heif)$/i.test(file.type)&&! /\.(jpe?g|png|webp|heic|heif)$/i.test(file.name)){status('Use JPG, PNG ou WebP. Imagens HEIC precisam ser convertidas.');return}
+  busy=true;const token=++generation,e=engine;controlReady(false);
   status('Lendo apenas neste dispositivo…');
   try{
     const data=await extractPDF(file,e);
     if(token!==generation)return;
     showResult(data,false);
   }catch{if(token===generation)status('Não foi possível ler com segurança. Use a opção manual ou uma imagem legível.')}
-  finally{await dispose();busy=false;el('readerPrepare').disabled=false;el('readerFile').value='';el('readerCapture').value='';controlReady(false)}
+  finally{await dispose();busy=false;el('readerFile').value='';el('readerCapture').value='';controlReady(true)}
 }
 function resetAll(){
   generation++;clearPhoto();clearReview();el('reset').click();el('message').value='';el('contactCity').value='';el('summary').value='';el('summary').classList.remove('show');el('copy').style.display='none';el('feedback').textContent='';imported=false;
-  dispose();controlReady(false);status('Fatura e campos importados limpos da aplicação. O arquivo original permanece no seu dispositivo.');
+  dispose();controlReady(true);status('Fatura e campos importados limpos da aplicação. O arquivo original permanece no seu dispositivo.');
 }
 function apply(){
   const needed=['readKwh','readRate','readOther'];
@@ -221,7 +243,7 @@ function apply(){
   el('billMode').dispatchEvent(new Event('change',{bubbles:true}));imported=true;clearReview();status('Valores aplicados. O documento e o texto bruto não foram armazenados. Use Limpar para zerar a sessão.');
 }
 for(const button of document.querySelectorAll('[data-reader-mode]'))button.onclick=()=>setMode(button.dataset.readerMode);
-el('readerPrepare').onclick=prepare;
+el('readerFileLabel').onclick=()=>el('readerFile').click();
 el('readerCamera').onclick=()=>el('readerCapture').click();
 for(const id of ['readerFile','readerCapture'])el(id).onchange=e=>read(e.target.files?.[0]);
 el('cropTop').oninput=preview;el('cropBottom').oninput=preview;
@@ -229,4 +251,4 @@ el('rotatePhoto').onclick=()=>{if(!photo||busy)return;angle=(angle+90)%360;el('c
 el('scanPhoto').onclick=scanPhoto;el('discardPhoto').onclick=()=>{if(busy)return;clearPhoto();status('Foto descartada. Selecione outra foto quando desejar.')};
 el('readerApply').onclick=apply;el('readerClear').onclick=resetAll;
 window.addEventListener('pagehide',()=>{generation++;clearPhoto();clearReview();if(imported){el('reset').click();el('summary').value='';el('message').value='';el('contactCity').value='';}dispose()});
-window.addEventListener('pageshow',e=>{if(e.persisted){clearReview();controlReady(false);status('Sessão limpa. Prepare o leitor novamente.')}});
+window.addEventListener('pageshow',e=>{if(e.persisted){clearReview();controlReady(true);status('Sessão limpa. Selecione uma nova fatura.')}});
