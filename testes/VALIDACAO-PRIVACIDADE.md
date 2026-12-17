@@ -1,4 +1,7 @@
-# Validação técnica da leitura local — Solar 360 v3.6
+# Validação técnica da leitura local — Solar 360 v3.7
+
+## Reteste v3.7
+Chromium em viewport móvel (390 × 844): botão de câmera visível, botão de preparação removido; evento de seletor nativo e atributo capture=environment confirmados. PDF e foto densa fictícia reconhecidos offline: 512 kWh, R$ 0,9275/kWh, R$ 31,85. Referência R$ 506,73. Zero requisições após seleção offline, zero armazenamento web observado e zero erros JavaScript. Limpeza reabilita câmera. Não testado em iPhone/Android físico.
 
 ## Reteste v3.6
 Em Chromium, com PDF fictício denso e JPEG sintético comprimido, levemente inclinado, selecionando a área da tabela (35% a 57% da altura), ambos reconheceram 512 kWh, R$ 0,9275/kWh e R$ 31,85 (total R$ 506,73). Após selecionar cada arquivo offline: zero requisições, zero entradas em LocalStorage/SessionStorage, nenhum banco IndexedDB, cookie acessível ou Cache Storage. Limpeza da sessão verificada. Não é teste de iPhone físico. Foto de monitor com texto muito pequeno pode continuar ilegível. Nenhum documento real é distribuído no ZIP.
@@ -26,7 +29,7 @@ Data: 16/12/2026. Ambiente: Chromium headless, servidor HTTP local, contexto de 
 Durante a preparação, foram carregados apenas arquivos do próprio site. Não houve requisições externas observadas. O leitor não salva arquivo ou conteúdo bruto; o documento original permanece no dispositivo.
 
 ## Reproduzir
-Abra o site, clique Importar PDF ou Foto da conta, prepare o leitor, desabilite a rede em DevTools > Network > Offline, selecione o arquivo fictício correspondente nesta pasta, confira e aplique. Inspecione Network e Application. Clique Limpar fatura e dados da sessão. Reative a rede antes de navegar para outra página.
+Abra o site, clique Importar PDF ou Foto da conta, aguarde a preparação automática, desabilite a rede em DevTools > Network > Offline, selecione o arquivo fictício correspondente nesta pasta, confira e aplique. Inspecione Network e Application. Clique Limpar fatura e dados da sessão. Reative a rede antes de navegar para outra página.
 O botão Fotografar a conta utiliza o seletor de arquivos com capture=environment; teste a câmera em cada telefone/tablet de destino. Não testamos aparelho físico, foto de baixa qualidade ou todos os modelos de distribuidoras.
 
 ## Limites
