@@ -1,4 +1,4 @@
-# Solar 360° — Homologação v3.0
+# Solar 360° — Homologação v3.1
 
 Consultoria comercial independente em soluções energéticas. Protótipo estático, responsivo e demonstrativo.
 
@@ -12,20 +12,20 @@ Abra index.html em um navegador moderno, ou suba os arquivos na raiz de um repos
 4. Escolha main e /(root), clique Save. Aguarde a URL informada pelo GitHub.
 5. Consulte a documentação oficial: https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site
 
-O GitHub Pages pode publicar o conteúdo publicamente. Use apenas dados fictícios. A hospedagem comercial definitiva deverá ser avaliada separadamente.
+O GitHub Pages pode publicar o conteúdo publicamente. Não publique dados pessoais ou condições comerciais sem autorização. A hospedagem comercial definitiva deverá ser avaliada separadamente.
 
 ## Arquivos
 - index.html: estrutura e conteúdo.
 - assets/css/style.css: identidade visual responsiva.
-- assets/js/app.js: simulador, gráfico de payback, propostas ilustrativas e resumo local.
+- assets/js/app.js: simulador, gráfico de payback, seleção sincronizada de parceira e resumo local.
 - assets/images/hero.jpg: ilustração de instalação solar.
-- data/parceiros.js: cadastro de parceiros fictícios, editável.
+- data/parceiros.js: cadastro de parceiros, editável (Rama Energia Solar e Instagram informado pelo usuário).
 - .nojekyll: evita processamento Jekyll.
 
 ## Limitações
 - Não há backend ou envio de orçamento. O resumo pode ser copiado localmente.
 - Tarifas e parâmetros são inseridos manualmente; a API ANEEL não está integrada.
-- Valores de parceiros e preços são exemplos fictícios, não ofertas nem cotações reais.
+- A seleção de uma empresa não altera os preços genéricos da simulação. Serviços, equipamentos, preços e prazos devem ser confirmados diretamente com a parceira.
 - O payback é simples, com manutenção anual constante; sem financiamento, degradação, inflação, reajustes ou substituição de equipamentos.
 - Antes da produção: validação técnica/financeira, autorização de uso das marcas, contratos, segurança e LGPD.
 - Não aumente escopo para dados reais em repositório público.
