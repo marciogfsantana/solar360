@@ -1,4 +1,9 @@
-# Validação técnica da leitura local — Solar 360 v3.5
+# Validação técnica da leitura local — Solar 360 v3.6
+
+## Reteste v3.6
+Em Chromium, com PDF fictício denso e JPEG sintético comprimido, levemente inclinado, selecionando a área da tabela (35% a 57% da altura), ambos reconheceram 512 kWh, R$ 0,9275/kWh e R$ 31,85 (total R$ 506,73). Após selecionar cada arquivo offline: zero requisições, zero entradas em LocalStorage/SessionStorage, nenhum banco IndexedDB, cookie acessível ou Cache Storage. Limpeza da sessão verificada. Não é teste de iPhone físico. Foto de monitor com texto muito pequeno pode continuar ilegível. Nenhum documento real é distribuído no ZIP.
+
+## Histórico v3.5 (teste anterior)
 Data: 16/12/2026. Ambiente: Chromium headless, servidor HTTP local, contexto de navegador novo. Utilizamos apenas fatura sintética independente, sem dados pessoais.
 
 ## Resultados observados

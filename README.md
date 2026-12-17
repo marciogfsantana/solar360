@@ -1,4 +1,4 @@
-# Solar 360° — v3.5
+# Solar 360° — v3.6
 
 Consultoria comercial independente, simulador solar, seleção de parceira e consulta oficial de tarifa base ANEEL.
 
@@ -36,3 +36,6 @@ O guia visual de fatura é um modelo didático original e fictício, sem dados d
 Três formas de entrada: manual (não requer conta), PDF com texto e fotografia JPG/PNG/WebP (OCR local em português; no celular, o botão de câmera depende do navegador). PDFs escaneados sem camada de texto devem ser convertidos em imagem ou preenchidos manualmente. Limites: 15 MB e 8 páginas por PDF; 40 MP por imagem. PDF.js e Tesseract são distribuídos na pasta assets/vendor, sem CDN e com licenças. O parser reconhece inicialmente padrões textuais semelhantes aos da Energisa; linhas ambíguas ficam vazias. O usuário precisa revisar os valores. A conta original e texto bruto nunca são persistidos pelo código; o arquivo original permanece no dispositivo. Não se lê nome, CPF, endereço, código de barras ou identificadores para os campos do formulário. Não há armazenamento de dados da fatura em cookies, LocalStorage, SessionStorage, IndexedDB, Cache Storage, backend ou IA externa. O OCR usa cacheMethod none. O leitor é preparado antes da seleção do documento, permitindo testar desconexão após carregamento. O botão Limpar zera os campos e os workers são encerrados após a leitura. A CSP é aplicada por meta tag, compatível com hospedagem estática; limita scripts, conexões e workers ao próprio domínio (e blob para worker); proíbe envio HTML de formulário, objetos e frames. Não equivale a auditoria formal ou garantia legal absoluta; os logs normais de hospedagem e o comportamento do sistema operacional/navegador estão fora do controle da aplicação. Exportar/copiar resultados é uma ação independente do usuário.
 
 Fontes de orientação: https://www.energisa.com.br/entenda-sua-conta ; https://www.gov.br/aneel/pt-br/centrais-de-conteudos/relatorios-e-indicadores/tarifas-e-informacoes-economico-financeiras ; https://github.com/mozilla/pdf.js ; https://github.com/naptha/tesseract.js .
+
+## Melhorias v3.6
+Fotos podem ser enquadradas e giradas em uma prévia local mantida somente em memória; o OCR processa a área selecionada, com resolução ampliada e passes alternativos de contraste e segmentação. A leitura verifica coerência aritmética entre quantidade, tarifa e valor da linha. Fotos de monitores, desfoque ou letras pequenas podem continuar ilegíveis; importe o PDF original ou fotografe de perto o detalhamento. Não confundir iluminação pública reconhecida com todas as demais cobranças.
