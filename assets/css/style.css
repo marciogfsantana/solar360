@@ -68,10 +68,12 @@
   body{padding-bottom:var(--sim-dock-space)}
   .mobile-sim-dock{display:block;position:fixed;left:0;right:0;bottom:0;z-index:9;background:#fff;border-top:1px solid var(--line);padding:8px 14px calc(8px + env(safe-area-inset-bottom,0px))}
   .mobile-sim-dock .btn{width:100%;min-height:46px}
-  body:has(:is(input,textarea,select):focus) .mobile-sim-dock,body:has(.nav .links.open) .mobile-sim-dock{display:none}
+  body:has(:is(#simulador,#parceiros,#contato):is(:target,:focus-within)) .mobile-sim-dock,body:has(.nav .links.open) .mobile-sim-dock{display:none}
   .result-next .btn{width:100%;white-space:normal}
 }
 @media print{.mobile-sim-dock,.solar-faq,.result-next{display:none!important}}
 
 .chart-row{grid-template-columns:minmax(86px,1fr) minmax(40px,2fr) 100px}
 @media(max-width:620px){.chart-row{grid-template-columns:minmax(80px,1fr) minmax(20px,1.5fr) 83px}}
+
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
